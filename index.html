@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Addis Ababa Metro - Ticketing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5f2a 0%, #0d3b1e 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .ethiopian-colors {
+            display: flex;
+            height: 6px;
+            margin: 20px 0;
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .ethiopian-colors .green { background: #009639; flex: 1; }
+        .ethiopian-colors .yellow { background: #FEDD00; flex: 1; }
+        .ethiopian-colors .red { background: #E4002B; flex: 1; }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #555;
+        }
+
+        .tab.active {
+            background: #009639;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,150,57,0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        select, input[type="date"], input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background: #fafafa;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #009639;
+            background: white;
+        }
+
+        .station-selects {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .swap-btn {
+            background: #009639;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s, background 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg);
+            background: #007a2e;
+        }
+
+        .route-info {
+            background: #f8f9fa;
+            border-left: 4px solid #009639;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .route-info.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, #009639, #007a2e);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .price-display .amount {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .price-display .currency {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .passenger-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .passenger-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .passenger-card:hover {
+            border-color: #009639;
+            transform: translateY(-2px);
+        }
+
+        .passenger-card.selected {
+            border-color: #009639;
+            background: #f0fff4;
+            box-shadow: 0 4px 12px rgba(0,150,57,0.15);
+        }
+
+        .passenger-card .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .passenger-card .type {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .passenger-card .price {
+            color: #009639;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #009639;
+            background: white;
+            color: #009639;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: #009639;
+            color: white;
+        }
+
+        .qty-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #E4002B, #c20024);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(228,0,43,0.3);
+        }
+
+        .pay-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Ticket Styles */
+        .ticket-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .ticket-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .ticket {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .ticket-header {
+            background: linear-gradient(135deg, #009639, #007a2e);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .ticket-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .ticket-body {
+            padding: 25px;
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .ticket-row:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-row .label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .ticket-row .value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .ticket-footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 3px solid #FEDD00;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: #f0f0f0;
+            margin: 0 auto 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #333;
+        }
+
+        .ticket-id {
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #009639;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .ticket-stations {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f0fff4;
+            border-radius: 10px;
+        }
+
+        .station {
+            text-align: center;
+        }
+
+        .station-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .station-time {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .arrow {
+            color: #009639;
+            font-size: 1.5rem;
+        }
+
+        .line-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .line-east-west { background: #0066cc; }
+        .line-north-south { background: #009639; }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .history-item .info {
+            flex: 1;
+        }
+
+        .history-item .route {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .history-item .date {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .history-item .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-paid { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+
+        @media (max-width: 600px) {
+            .station-selects {
+                grid-template-columns: 1fr;
+            }
+            .swap-btn {
+                margin: 0 auto;
+                transform: rotate(90deg);
+            }
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .passenger-types {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #009639;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .schedule-info {
+            background: #fff8e1;
+            border-left: 4px solid #FEDD00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .schedule-info strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast">Ticket purchased successfully!</div>
+
+    <div class="container">
+        <header>
+            <h1>🚇 Addis Ababa Metro</h1>
+            <p>Light Rail & Bus Ticketing System</p>
+            <div class="ethiopian-colors">
+                <div class="green"></div>
+                <div class="yellow"></div>
+                <div class="red"></div>
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('lightrail')">🚊 Light Rail</button>
+                <button class="tab" onclick="switchTab('bus')">🚌 City Bus</button>
+                <button class="tab" onclick="switchTab('train')">🚆 Intercity Train</button>
+            </div>
+
+            <!-- Light Rail Section -->
+            <div id="lightrail-section">
+                <div class="schedule-info">
+                    <strong>Operating Hours:</strong> Monday-Sunday, 6:00 AM - 10:00 PM | 
+                    <strong>Frequency:</strong> Every 10-15 minutes
+                </div>
+
+                <div class="station-selects">
+                    <div class="form-group">
+                        <label for="lr-from">From Station</label>
+                        <select id="lr-from" onchange="calculatePrice()">
+                            <option value="">Select station...</option>
+                            <option value="torhailoch">Torhailoch</option>
+                            <option value="mexico">Mexico Square</option>
+                            <option value="temenja-azmari">Temenja Azmari</option>
+                            <option value="megenagna">Megenagna</option>
+                            <option value="stadium">Stadium</option>
+                            <option value="meskel">Meskel Square</option>
+                            <option value="mexico2">Mexico (East-West)</option>
+                            <option value="ayrat">Ayat</option>
+                            <option value="kality">Kality</option>
+                            <option value="akaki">Akaki</option>
+                        </select>
+                    </div>
+                    
+                    <button class="swap-btn" onclick="swapStations('lr')">⇄</button>
+                    
+                    <div class="form-group">
+                        <label for="lr-to">To Station</label>
+                        <select id="lr-to" onchange="calculatePrice()">
+                            <option value="">Select station...</option>
+                            <option value="torhailoch">Torhailoch</option>
+                            <option value="mexico">Mexico Square</option>
+                            <option value="temenja-azmari">Temenja Azmari</option>
+                            <option value="megenagna">Megenagna</option>
+                            <option value="stadium">Stadium</option>
+                            <option value="meskel">Meskel Square</option>
+                            <option value="mexico2">Mexico (East-West)</option>
+                            <option value="ayrat">Ayat</option>
+                            <option value="kality">Kality</option>
+                            <option value="akaki">Akaki</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="route-info" id="lr-route-info">
+                    <strong>Route:</strong> <span id="lr-line-name"></span> Line | 
+                    <strong>Distance:</strong> <span id="lr-distance"></span> km | 
+                    <strong>Est. Time:</strong> <span id="lr-time"></span> min
+                </div>
+
+                <div class="form-group">
+                    <label>Travel Date</label>
+                    <input type="date" id="lr-date" onchange="calculatePrice()">
+                </div>
+
+                <label style="margin-bottom: 12px; display: block;">Passenger Type</label>
+                <div class="passenger-types">
+                    <div class="passenger-card selected" onclick="selectPassenger(this, 'adult')">
+                        <div class="icon">🧑</div>
+                        <div class="type">Adult</div>
+                        <div class="price">2-6 ETB</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('adult', -1, event)">−</button>
+                            <span class="qty-display" id="qty-adult">1</span>
+                            <button class="qty-btn" onclick="changeQty('adult', 1, event)">+</button>
+                        </div>
+                    </div>
+                    <div class="passenger-card" onclick="selectPassenger(this, 'student')">
+                        <div class="icon">🎒</div>
+                        <div class="type">Student</div>
+                        <div class="price">1-3 ETB</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('student', -1, event)">−</button>
+                            <span class="qty-display" id="qty-student">0</span>
+                            <button class="qty-btn" onclick="changeQty('student', 1, event)">+</button>
+                        </div>
+                    </div>
+                    <div class="passenger-card" onclick="selectPassenger(this, 'senior')">
+                        <div class="icon">👴</div>
+                        <div class="type">Senior (65+)</div>
+                        <div class="price">1-3 ETB</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('senior', -1, event)">−</button>
+                            <span class="qty-display" id="qty-senior">0</span>
+                            <button class="qty-btn" onclick="changeQty('senior', 1, event)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bus Section -->
+            <div id="bus-section" class="hidden">
+                <div class="schedule-info">
+                    <strong>Operators:</strong> Anbessa, Sheger, Alliance | 
+                    <strong>Hours:</strong> 5:30 AM - 9:30 PM
+                </div>
+
+                <div class="station-selects">
+                    <div class="form-group">
+                        <label for="bus-from">From</label>
+                        <select id="bus-from" onchange="calculateBusPrice()">
+                            <option value="">Select area...</option>
+                            <option value="piassa">Piassa</option>
+                            <option value="merkato">Merkato</option>
+                            <option value="bole">Bole</option>
+                            <option value="megenagna">Megenagna</option>
+                            <option value="kazanchis">Kazanchis</option>
+                            <option value="sarbet">Sarbet</option>
+                            <option value="aratkilo">Arat Kilo</option>
+                            <option value="sidist-kilo">Sidist Kilo</option>
+                            <option value="entoto">Entoto</option>
+                            <option value="akaki-kality">Akaki/Kality</option>
+                        </select>
+                    </div>
+                    
+                    <button class="swap-btn" onclick="swapStations('bus')">⇄</button>
+                    
+                    <div class="form-group">
+                        <label for="bus-to">To</label>
+                        <select id="bus-to" onchange="calculateBusPrice()">
+                            <option value="">Select area...</option>
+                            <option value="piassa">Piassa</option>
+                            <option value="merkato">Merkato</option>
+                            <option value="bole">Bole</option>
+                            <option value="megenagna">Megenagna</option>
+                            <option value="kazanchis">Kazanchis</option>
+                            <option value="sarbet">Sarbet</option>
+                            <option value="aratkilo">Arat Kilo</option>
+                            <option value="sidist-kilo">Sidist Kilo</option>
+                            <option value="entoto">Entoto</option>
+                            <option value="akaki-kality">Akaki/Kality</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Travel Date</label>
+                    <input type="date" id="bus-date" onchange="calculateBusPrice()">
+                </div>
+
+                <label style="margin-bottom: 12px; display: block;">Passenger Type</label>
+                <div class="passenger-types">
+                    <div class="passenger-card selected" onclick="selectPassenger(this, 'bus-adult')">
+                        <div class="icon">🧑</div>
+                        <div class="type">Adult</div>
+                        <div class="price">3-10 ETB</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('bus-adult', -1, event)">−</button>
+                            <span class="qty-display" id="qty-bus-adult">1</span>
+                            <button class="qty-btn" onclick="changeQty('bus-adult', 1, event)">+</button>
+                        </div>
+                    </div>
+                    <div class="passenger-card" onclick="selectPassenger(this, 'bus-student')">
+                        <div class="icon">🎒</div>
+                        <div class="type">Student</div>
+                        <div class="price">2-5 ETB</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('bus-student', -1, event)">−</button>
+                            <span class="qty-display" id="qty-bus-student">0</span>
+                            <button class="qty-btn" onclick="changeQty('bus-student', 1, event)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Intercity Train Section -->
+            <div id="train-section" class="hidden">
+                <div class="schedule-info">
+                    <strong>Route:</strong> Addis Ababa - Djibouti | 
+                    <strong>Duration:</strong> ~10 hours | 
+                    <strong>Classes:</strong> Economy, Business, VIP
+                </div>
+
+                <div class="station-selects">
+                    <div class="form-group">
+                        <label for="train-from">From</label>
+                        <select id="train-from">
+                            <option value="addis">Addis Ababa (La Gare)</option>
+                        </select>
+                    </div>
+                    
+                    <div style="text-align: center; margin-bottom: 20px; color: #666;">→</div>
+                    
+                    <div class="form-group">
+                        <label for="train-to">To</label>
+                        <select id="train-to">
+                            <option value="">Select destination...</option>
+                            <option value="adama">Adama/Nazret</option>
+                            <option value="dire-dawa">Dire Dawa</option>
+                            <option value="djibouti">Djibouti City</option>
+                            <option value="sebeta">Sebeta</option>
+                            <option value="mieso">Mieso</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Travel Date</label>
+                    <input type="date" id="train-date" onchange="calculateTrainPrice()">
+                </div>
+
+                <div class="form-group">
+                    <label>Class</label>
+                    <select id="train-class" onchange="calculateTrainPrice()">
+                        <option value="economy">Economy Class</option>
+                        <option value="business">Business Class</option>
+                        <option value="vip">VIP/Sleeper</option>
+                    </select>
+                </div>
+
+                <label style="margin-bottom: 12px; display: block;">Passengers</label>
+                <div class="passenger-types">
+                    <div class="passenger-card selected" onclick="selectPassenger(this, 'train-adult')">
+                        <div class="icon">🧑</div>
+                        <div class="type">Adult</div>
+                        <div class="price" id="train-adult-price">From 200 ETB</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('train-adult', -1, event)">−</button>
+                            <span class="qty-display" id="qty-train-adult">1</span>
+                            <button class="qty-btn" onclick="changeQty('train-adult', 1, event)">+</button>
+                        </div>
+                    </div>
+                    <div class="passenger-card" onclick="selectPassenger(this, 'train-child')">
+                        <div class="icon">🧒</div>
+                        <div class="type">Child (5-12)</div>
+                        <div class="price" id="train-child-price">50% off</div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty('train-child', -1, event)">−</button>
+                            <span class="qty-display" id="qty-train-child">0</span>
+                            <button class="qty-btn" onclick="changeQty('train-child', 1, event)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="price-display" id="price-display">
+                <div class="currency">Total Price</div>
+                <div class="amount" id="total-price">0 ETB</div>
+                <div class="currency" id="price-breakdown">Select route to see price</div>
+            </div>
+
+            <button class="pay-btn" onclick="purchaseTicket()">
+                💳 Purchase Ticket
+            </button>
+        </div>
+
+        <!-- Ticket Display -->
+        <div class="ticket-container" id="ticket-container">
+            <div class="ticket" id="ticket">
+                <div class="ticket-header">
+                    <h2>🚇 Addis Ababa Metro</h2>
+                    <p id="ticket-type">Light Rail Ticket</p>
+                </div>
+                <div class="ticket-body">
+                    <div class="ticket-stations">
+                        <div class="station">
+                            <div class="station-name" id="ticket-from">Torhailoch</div>
+                            <div class="station-time" id="ticket-from-time">08:30 AM</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="station">
+                            <div class="station-name" id="ticket-to">Meskel Square</div>
+                            <div class="station-time" id="ticket-to-time">08:45 AM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-row">
+                        <span class="label">Date</span>
+                        <span class="value" id="ticket-date">June 7, 2026</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="label">Passengers</span>
+                        <span class="value" id="ticket-passengers">1 Adult</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="label">Line/Route</span>
+                        <span class="value" id="ticket-line">North-South Line</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="label">Class</span>
+                        <span class="value" id="ticket-class">Standard</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="label">Amount Paid</span>
+                        <span class="value" id="ticket-amount" style="color: #009639; font-size: 1.2rem;">4 ETB</span>
+                    </div>
+                </div>
+                <div class="ticket-footer">
+                    <div class="qr-code">▣</div>
+                    <div class="ticket-id" id="ticket-id">METRO-AA-78432</div>
+                    <p style="margin-top: 10px; color: #666; font-size: 0.85rem;">Scan at gate • Valid for 24 hours</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase History -->
+        <div class="history-section" id="history-section" style="display: none;">
+            <div class="history-title">📋 Recent Tickets</div>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('lr-date').value = today;
+            document.getElementById('bus-date').value = today;
+            document.getElementById('train-date').value = today;
+            
+            // Load history
+            loadHistory();
+        });
+
+        let currentTab = 'lightrail';
+        let quantities = {
+            adult: 1, student: 0, senior: 0,
+            'bus-adult': 1, 'bus-student': 0,
+            'train-adult': 1, 'train-child': 0
+        };
+
+        // Station distances for light rail (approximate)
+        const lrDistances = {
+            'torhailoch': 0, 'mexico': 2.1, 'temenja-azmari': 3.5, 'megenagna': 5.2,
+            'stadium': 6.8, 'meskel': 8.5, 'mexico2': 10.2, 'ayrat': 12.5,
+            'kality': 15.2, 'akaki': 17.8
+        };
+
+        const lrStationNames = {
+            'torhailoch': 'Torhailoch', 'mexico': 'Mexico Square', 'temenja-azmari': 'Temenja Azmari',
+            'megenagna': 'Megenagna', 'stadium': 'Stadium', 'meskel': 'Meskel Square',
+            'mexico2': 'Mexico (E-W)', 'ayrat': 'Ayat', 'kality': 'Kality', 'akaki': 'Akaki'
+        };
+
+        const busAreas = {
+            'piassa': 'Piassa', 'merkato': 'Merkato', 'bole': 'Bole', 'megenagna': 'Megenagna',
+            'kazanchis': 'Kazanchis', 'sarbet': 'Sarbet', 'aratkilo': 'Arat Kilo',
+            'sidist-kilo': 'Sidist Kilo', 'entoto': 'Entoto', 'akaki-kality': 'Akaki/Kality'
+        };
+
+        const trainDestinations = {
+            'adama': 'Adama/Nazret', 'dire-dawa': 'Dire Dawa', 'djibouti': 'Djibouti City',
+            'sebeta': 'Sebeta', 'mieso': 'Mieso'
+        };
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show/hide sections
+            document.getElementById('lightrail-section').classList.toggle('hidden', tab !== 'lightrail');
+            document.getElementById('bus-section').classList.toggle('hidden', tab !== 'bus');
+            document.getElementById('train-section').classList.toggle('hidden', tab !== 'train');
+            
+            // Hide ticket
+            document.getElementById('ticket-container').classList.remove('show');
+            
+            // Recalculate
+            if (tab === 'lightrail') calculatePrice();
+            else if (tab === 'bus') calculateBusPrice();
+            else calculateTrainPrice();
+        }
+
+        function swapStations(type) {
+            if (type === 'lr') {
+                const from = document.getElementById('lr-from').value;
+                const to = document.getElementById('lr-to').value;
+                document.getElementById('lr-from').value = to;
+                document.getElementById('lr-to').value = from;
+                calculatePrice();
+            } else if (type === 'bus') {
+                const from = document.getElementById('bus-from').value;
+                const to = document.getElementById('bus-to').value;
+                document.getElementById('bus-from').value = to;
+                document.getElementById('bus-to').value = from;
+                calculateBusPrice();
+            }
+        }
+
+        function selectPassenger(card, type) {
+            // Just visual selection - quantity is handled separately
+            const parent = card.parentElement;
+            parent.querySelectorAll('.passenger-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+        }
+
+        function changeQty(type, delta, event) {
+            event.stopPropagation();
+            quantities[type] = Math.max(0, quantities[type] + delta);
+            document.getElementById('qty-' + type).textContent = quantities[type];
+            
+            if (currentTab === 'lightrail') calculatePrice();
+            else if (currentTab === 'bus') calculateBusPrice();
+            else calculateTrainPrice();
+        }
+
+        function calculatePrice() {
+            const from = document.getElementById('lr-from').value;
+            const to = document.getElementById('lr-to').value;
+            
+            if (!from || !to || from === to) {
+                document.getElementById('total-price').textContent = '0 ETB';
+                document.getElementById('price-breakdown').textContent = 'Select route to see price';
+                document.getElementById('lr-route-info').classList.remove('show');
+                return;
+            }
+
+            const dist = Math.abs(lrDistances[from] - lrDistances[to]);
+            const basePrice = Math.max(2, Math.min(6, Math.ceil(dist * 0.8)));
+            
+            let totalAdult = quantities.adult * basePrice;
+            let totalStudent = quantities.student * Math.ceil(basePrice * 0.5);
+            let totalSenior = quantities.senior * Math.ceil(basePrice * 0.5);
+            let total = totalAdult + totalStudent + totalSenior;
+            
+            const totalPassengers = quantities.adult + quantities.student + quantities.senior;
+            
+            document.getElementById('total-price').textContent = total + ' ETB';
+            document.getElementById('price-breakdown').textContent = 
+                `${totalPassengers} passenger${totalPassengers > 1 ? 's' : ''} • ${dist.toFixed(1)} km`;
+            
+            // Show route info
+            const lineName = (from === 'mexico2' || to === 'mexico2' || from === 'ayrat' || to === 'ayrat') 
+                ? 'East-West' : 'North-South';
+            document.getElementById('lr-line-name').textContent = lineName;
+            document.getElementById('lr-distance').textContent = dist.toFixed(1);
+            document.getElementById('lr-time').textContent = Math.ceil(dist * 2.5);
+            document.getElementById('lr-route-info').classList.add('show');
+        }
+
+        function calculateBusPrice() {
+            const from = document.getElementById('bus-from').value;
+            const to = document.getElementById('bus-to').value;
+            
+            if (!from || !to || from === to) {
+                document.getElementById('total-price').textContent = '0 ETB';
+                document.getElementById('price-breakdown').textContent = 'Select route to see price';
+                return;
+            }
+
+            // Simulate bus pricing based on distance zones
+            const zoneMap = {
+                'piassa': 1, 'merkato': 1, 'kazanchis': 1, 'sarbet': 1,
+                'aratkilo': 2, 'sidist-kilo': 2, 'megenagna': 2,
+                'bole': 3, 'entoto': 3, 'akaki-kality': 4
+            };
+            
+            const zoneDiff = Math.abs(zoneMap[from] - zoneMap[to]);
+            const basePrice = Math.max(3, Math.min(10, 3 + zoneDiff * 2));
+            
+            let totalAdult = quantities['bus-adult'] * basePrice;
+            let totalStudent = quantities['bus-student'] * Math.ceil(basePrice * 0.6);
+            let total = totalAdult + totalStudent;
+            
+            const totalPassengers = quantities['bus-adult'] + quantities['bus-student'];
+            
+            document.getElementById('total-price').textContent = total + ' ETB';
+            document.getElementById('price-breakdown').textContent = 
+                `${totalPassengers} passenger${totalPassengers > 1 ? 's' : ''} • Zone ${Math.max(zoneMap[from], zoneMap[to])}`;
+        }
+
+        function calculateTrainPrice() {
+            const to = document.getElementById('train-to').value;
+            const cls = document.getElementById('train-class').value;
+            
+            if (!to) {
+                document.getElementById('total-price').textContent = '0 ETB';
+                document.getElementById('price-breakdown').textContent = 'Select destination to see price';
+                return;
+            }
+
+            const distancePrices = {
+                'sebeta': 50, 'adama': 120, 'mieso': 180, 'dire-dawa': 350, 'djibouti': 500
+            };
+            
+            const classMultipliers = { 'economy': 1, 'business': 1.5, 'vip': 2.5 };
+            
+            const basePrice = distancePrices[to] * classMultipliers[cls];
+            
+            let totalAdult = quantities['train-adult'] * basePrice;
+            let totalChild = quantities['train-child'] * (basePrice * 0.5);
+            let total = totalAdult + totalChild;
+            
+            const totalPassengers = quantities['train-adult'] + quantities['train-child'];
+            
+            document.getElementById('total-price').textContent = total + ' ETB';
+            document.getElementById('price-breakdown').textContent = 
+                `${totalPassengers} passenger${totalPassengers > 1 ? 's' : ''} • ${cls.charAt(0).toUpperCase() + cls.slice(1)} Class`;
+            
+            // Update display prices
+            document.getElementById('train-adult-price').textContent = basePrice + ' ETB';
+        }
+
+        function purchaseTicket() {
+            const priceText = document.getElementById('total-price').textContent;
+            if (priceText === '0 ETB') {
+                showToast('Please select a valid route first!');
+                return;
+            }
+
+            // Generate ticket based on current tab
+            let ticketData = {};
+            
+            if (currentTab === 'lightrail') {
+                const from = document.getElementById('lr-from').value;
+                const to = document.getElementById('lr-to').value;
+                if (!from || !to) return;
+                
+                const dist = Math.abs(lrDistances[from] - lrDistances[to]);
+                const basePrice = Math.max(2, Math.min(6, Math.ceil(dist * 0.8)));
+                let total = quantities.adult * basePrice + 
+                           quantities.student * Math.ceil(basePrice * 0.5) + 
+                           quantities.senior * Math.ceil(basePrice * 0.5);
+                
+                ticketData = {
+                    type: 'Light Rail',
+                    from: lrStationNames[from],
+                    to: lrStationNames[to],
+                    date: document.getElementById('lr-date').value,
+                    passengers: `${quantities.adult + quantities.student + quantities.senior} passenger(s)`,
+                    line: (from === 'mexico2' || to === 'mexico2') ? 'East-West Line' : 'North-South Line',
+                    class: 'Standard',
+                    amount: total + ' ETB',
+                    id: 'LR-' + Math.random().toString(36).substr(2, 8).toUpperCase()
+                };
+            } else if (currentTab === 'bus') {
+                const from = document.getElementById('bus-from').value;
+                const to = document.getElementById('bus-to').value;
+                
+                const zoneMap = {
+                    'piassa': 1, 'merkato': 1, 'kazanchis': 1, 'sarbet': 1,
+                    'aratkilo': 2, 'sidist-kilo': 2, 'megenagna': 2,
+                    'bole': 3, 'entoto': 3, 'akaki-kality': 4
+                };
+                const zoneDiff = Math.abs(zoneMap[from] - zoneMap[to]);
+                const basePrice = Math.max(3, Math.min(10, 3 + zoneDiff * 2));
+                let total = quantities['bus-adult'] * basePrice + 
+                           quantities['bus-student'] * Math.ceil(basePrice * 0.6);
+                
+                ticketData = {
+                    type: 'City Bus',
+                    from: busAreas[from],
+                    to: busAreas[to],
+                    date: document.getElementById('bus-date').value,
+                    passengers: `${quantities['bus-adult'] + quantities['bus-student']} passenger(s)`,
+                    line: 'Anbessa/Sheger/Alliance',
+                    class: 'Standard',
+                    amount: total + ' ETB',
+                    id: 'BUS-' + Math.random().toString(36).substr(2, 8).toUpperCase()
+                };
+            } else {
+                const to = document.getElementById('train-to').value;
+                const cls = document.getElementById('train-class').value;
+                
+                const distancePrices = {
+                    'sebeta': 50, 'adama': 120, 'mieso': 180, 'dire-dawa': 350, 'djibouti': 500
+                };
+                const classMultipliers = { 'economy': 1, 'business': 1.5, 'vip': 2.5 };
+                const basePrice = distancePrices[to] * classMultipliers[cls];
+                let total = quantities['train-adult'] * basePrice + 
+                           quantities['train-child'] * (basePrice * 0.5);
+                
+                ticketData = {
+                    type: 'Intercity Train',
+                    from: 'Addis Ababa (La Gare)',
+                    to: trainDestinations[to],
+                    date: document.getElementById('train-date').value,
+                    passengers: `${quantities['train-adult'] + quantities['train-child']} passenger(s)`,
+                    line: 'Addis-Djibouti Railway',
+                    class: cls.charAt(0).toUpperCase() + cls.slice(1),
+                    amount: total + ' ETB',
+                    id: 'TR-' + Math.random().toString(36).substr(2, 8).toUpperCase()
+                };
+            }
+
+            // Display ticket
+            document.getElementById('ticket-type').textContent = ticketData.type + ' Ticket';
+            document.getElementById('ticket-from').textContent = ticketData.from;
+            document.getElementById('ticket-to').textContent = ticketData.to;
+            document.getElementById('ticket-date').textContent = new Date(ticketData.date).toLocaleDateString('en-US', { 
+                year: 'numeric', month: 'long', day: 'numeric' 
+            });
+            document.getElementById('ticket-passengers').textContent = ticketData.passengers;
+            document.getElementById('ticket-line').textContent = ticketData.line;
+            document.getElementById('ticket-class').textContent = ticketData.class;
+            document.getElementById('ticket-amount').textContent = ticketData.amount;
+            document.getElementById('ticket-id').textContent = ticketData.id;
+            
+            // Set times
+            const now = new Date();
+            const depTime = new Date(now.getTime() + 30 * 60000);
+            const arrTime = new Date(now.getTime() + 90 * 60000);
+            document.getElementById('ticket-from-time').textContent = depTime.toLocaleTimeString('en-US', { 
+                hour: '2-digit', minute: '2-digit' 
+            });
+            document.getElementById('ticket-to-time').textContent = arrTime.toLocaleTimeString('en-US', { 
+                hour: '2-digit', minute: '2-digit' 
+            });
+            
+            document.getElementById('ticket-container').classList.add('show');
+            
+            // Save to history
+            saveToHistory(ticketData);
+            
+            // Show success
+            showToast('Ticket purchased successfully!');
+            
+            // Scroll to ticket
+            document.getElementById('ticket-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function saveToHistory(ticket) {
+            let history = JSON.parse(localStorage.getItem('metroHistory') || '[]');
+            history.unshift({
+                ...ticket,
+                purchasedAt: new Date().toISOString()
+            });
+            if (history.length > 10) history = history.slice(0, 10);
+            localStorage.setItem('metroHistory', JSON.stringify(history));
+            loadHistory();
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('metroHistory') || '[]');
+            const container = document.getElementById('history-list');
+            const section = document.getElementById('history-section');
+            
+            if (history.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            container.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <div class="info">
+                        <div class="route">${item.from} → ${item.to}</div>
+                        <div class="date">${new Date(item.purchasedAt).toLocaleDateString()} • ${item.type}</div>
+                    </div>
+                    <div class="status status-paid">${item.amount}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
